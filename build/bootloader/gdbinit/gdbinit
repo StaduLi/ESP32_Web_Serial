@@ -1,0 +1,2 @@
+source D:/docs/ESP-IDF_PROJECT/ESP32_Web_Serial/build/bootloader/gdbinit/symbols
+source D:/docs/ESP-IDF_PROJECT/ESP32_Web_Serial/build/bootloader/gdbinit/connect

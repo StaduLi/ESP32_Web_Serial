@@ -1,0 +1,21 @@
+dependencies:
+  78/esp-wifi-connect:
+    component_hash: 752e62d469a341495368b6a3f812afdbe37569ea5b4460f4eedec42253118e8c
+    dependencies:
+    - name: idf
+      require: private
+      version: '>=5.3'
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 2.5.2
+  idf:
+    source:
+      type: idf
+    version: 5.4.1
+direct_dependencies:
+- 78/esp-wifi-connect
+- idf
+manifest_hash: 92fbc4bab2303a193da29221f8e915474eb9c851a4c507eb69bc0084a5433d77
+target: esp32
+version: 2.0.0
