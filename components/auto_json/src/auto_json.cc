@@ -6,9 +6,12 @@
 static const char *TAG = "Auto_Json";
 #define Debug 0
 
-AutoJson::AutoJson()
+AutoJson::AutoJson(json_type_t type)
 {
-    root = cJSON_CreateObject();
+    if (type == json_type_t::ARRAY_JSON)
+        root = cJSON_CreateArray();
+    else
+        root = cJSON_CreateObject();
 }
 AutoJson ::AutoJson(cJSON *const root, cJSON *const father, const std::string &self_key, json_type_t father_type)
 {
@@ -32,11 +35,11 @@ AutoJson::AutoJson(const std::string &json)
     if (!root)
         ESP_LOGE(TAG, "parse %s failed at %s %d", json.c_str(), __FUNCTION__, __LINE__);
 }
-AutoJson::AutoJson(const char *json){
+AutoJson::AutoJson(const char *json)
+{
     root = cJSON_Parse(json);
     if (!root)
         ESP_LOGE(TAG, "parse %s failed at %s %d", json, __FUNCTION__, __LINE__);
-
 }
 
 AutoJson::~AutoJson()
@@ -118,7 +121,7 @@ AutoJson AutoJson::operator[](uint8_t index)
 
 std::string AutoJson::print()
 {
-    std::string ret="";
+    std::string ret = "";
     char *json = cJSON_Print(root);
 
     if (!json)

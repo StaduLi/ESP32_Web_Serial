@@ -8,17 +8,14 @@
 #include <string>
 #include <functional>
 
-#ifdef __cplusplus
 typedef enum
 {
   WIFI_CONNECTED,
   WIFI_DISCONNECTED,
 } wifi_status_t;
 
-
 class WiFi
 {
-
 private:
   std::string ssid;
   std::string password;
@@ -28,41 +25,43 @@ private:
   std::function<void(wifi_status_t)> status_cb = nullptr;
   std::string sta_ip = "";
 
+  bool sta_init = false;
+  bool ap_init = false;
 
+  WiFi(const std::string &ap_ssid = "ESP32", const std::string &ap_password = "", const std::string &ssid = "", const std::string &password = "");
+  ~WiFi();
+
+  WiFi(const WiFi &) = delete;
+  WiFi &operator=(const WiFi &) = delete;
+  WiFi(WiFi &&) = delete;
+  WiFi &operator=(WiFi &&) = delete;
 
 public:
-  WiFi(const std::string &ap_ssid = "ESP32Wifi", const std::string &ap_password = "", const std::string &ssid = "", const std::string &password = "");
+  static WiFi &getInstance()
+  {
+    static WiFi instance;
+    return instance;
+  }
 
-  esp_err_t init();
+  void setAp(const std::string &ap_ssid, const std::string &ap_password);
+  esp_err_t start();
   esp_err_t connect();
   esp_err_t connect(const std::string &ssid, const std::string &password);
   esp_netif_t *staInit();
   esp_netif_t *apInit();
 
-  void setWifiStatusCallback(std::function<void(wifi_status_t)> cb)
+  void onStatusChange(std::function<void(wifi_status_t)> cb)
   {
     status_cb = cb;
   }
 
-  esp_err_t setMode(wifi_mode_t mode)
-  {
-    return esp_wifi_set_mode(mode);
-  }
+  esp_err_t setMode(wifi_mode_t mode);
+  wifi_mode_t getMode();
+  wifi_status_t getStatus();
+  std::string getWiFiList(void);
 
-  wifi_mode_t getMode()
-  {
-    wifi_mode_t mode;
-    esp_wifi_get_mode(&mode);
-    return mode;
-  }
-  wifi_status_t getStatus()
-  {
-    return status;
-  }
   std::string &getIP();
   esp_err_t deinit();
-  ~WiFi();
 };
 
-#endif
 #endif

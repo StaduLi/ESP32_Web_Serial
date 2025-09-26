@@ -34,7 +34,7 @@ extern "C"
         AutoJson(cJSON *const root, cJSON *const father, uint8_t self_index_in_father_array, json_type_t father_type);
 
     public:
-        AutoJson();
+        AutoJson(json_type_t type = json_type_t::OBJ_JSON);
         AutoJson(const std::string &json);
         AutoJson(const char *json);
 

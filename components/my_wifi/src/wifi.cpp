@@ -1,6 +1,7 @@
 #include "my_wifi.h"
 #include <string.h>
 #include <esp_log.h>
+#include <auto_json.h>
 
 #ifndef MAC2STR
 #define MAC2STR(a) (a)[0], (a)[1], (a)[2], (a)[3], (a)[4], (a)[5]
@@ -38,7 +39,7 @@ esp_netif_t *WiFi::staInit()
         wifi_config_infos.sta.threshold.authmode = WIFI_AUTH_OPEN;
     }
 
-    ESP_LOGI(TAG_STA, "SSID:%s\nPWD:%s", wifi_config_infos.sta.ssid, wifi_config_infos.sta.password);
+    // ESP_LOGI(TAG_STA, "SSID:%s PWD:%s", wifi_config_infos.sta.ssid, wifi_config_infos.sta.password);
 
     esp_wifi_set_config(WIFI_IF_STA, &wifi_config_infos);
     return esp_netif_sta;
@@ -66,14 +67,14 @@ esp_netif_t *WiFi::apInit()
     ESP_LOGW(TAG_AP, "SSID:%s PWD:%s", wifi_ap_config.ap.ssid, wifi_ap_config.ap.password);
 
     // set authmode to open
-    if (ap_password.length() <8)
+    if (ap_password.length() < 8)
         wifi_ap_config.ap.authmode = WIFI_AUTH_OPEN;
 
     ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_AP, &wifi_ap_config));
 
     return esp_netif_ap;
 }
-esp_err_t WiFi::init()
+esp_err_t WiFi::start()
 {
     auto wifiEventCall = [](void *event_handler_arg, esp_event_base_t event_base, int32_t event_id, void *event_data)
     {
@@ -148,12 +149,12 @@ esp_err_t WiFi::init()
 
     wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
     esp_wifi_init(&cfg);
-//    esp_wifi_set_mode(WIFI_MODE_STA);
 
-//    esp_netif_t *sta = staInit();
+    // esp_wifi_set_mode(WIFI_MODE_APSTA);
+    // esp_netif_t *sta = staInit();
     // esp_netif_t *ap = apInit();
 
-    return esp_wifi_start();
+    return ESP_OK;
 }
 
 esp_err_t WiFi::connect()
@@ -196,6 +197,11 @@ esp_err_t WiFi::connect(const std::string &ssid, const std::string &password)
     status = wifi_status_t::WIFI_DISCONNECTED;
     return esp_wifi_connect();
 }
+void WiFi::setAp(const std::string &ap_ssid, const std::string &ap_password)
+{
+    this->ap_ssid = ap_ssid;
+    this->ap_password = ap_password;
+}
 
 WiFi::WiFi(const std::string &ap_ssid, const std::string &ap_password, const std::string &ssid, const std::string &password)
 {
@@ -208,6 +214,95 @@ std::string &WiFi::getIP()
 {
     return sta_ip;
 }
+esp_err_t WiFi::setMode(wifi_mode_t mode)
+{
+    esp_wifi_stop();
+    esp_wifi_set_mode(mode);
+    if (mode == WIFI_MODE_STA && !sta_init)
+    {
+        sta_init = true;
+        staInit();
+    }
+    else if (mode == WIFI_MODE_AP && !ap_init)
+    {
+        ap_init = true;
+        apInit();
+    }
+    else if (mode == WIFI_MODE_APSTA)
+    {
+        if (!sta_init)
+        {
+            sta_init = true;
+            staInit();
+        }
+        if (!ap_init)
+        {
+            ap_init = true;
+            apInit();
+        }
+    }
+
+    return esp_wifi_start();
+}
+wifi_mode_t WiFi::getMode()
+{
+  wifi_mode_t mode;
+  esp_wifi_get_mode(&mode);
+  return mode;
+}
+wifi_status_t WiFi::getStatus()
+{
+  return status;
+}
+
+std::string WiFi::getWiFiList(void)
+{
+    esp_wifi_disconnect();
+
+    // 配置扫描参数
+    wifi_scan_config_t scan_config = {
+        .ssid = NULL,                       // 不指定 SSID，扫描所有
+        .bssid = NULL,                      // 不指定 BSSID
+        .channel = 0,                       // 扫描所有信道（0 表示全信道）
+        .show_hidden = true,                // 显示隐藏网络
+        .scan_type = WIFI_SCAN_TYPE_ACTIVE, // 主动扫描（更准确但耗时长）
+        .scan_time = {
+            .active = 300, // 每个信道主动扫描时间（ms）
+            .passive = 100 // 每个信道被动扫描时间（ms，主动扫描时忽略）
+        }};
+
+    // 启动扫描（阻塞模式，超时时间 10 秒）
+    ESP_ERROR_CHECK(esp_wifi_scan_start(&scan_config, true));
+
+    // 获取扫描到的 AP 数量
+    uint16_t ap_count = 0;
+    ESP_ERROR_CHECK(esp_wifi_scan_get_ap_num(&ap_count));
+    // 申请内存存储 AP 信息
+    wifi_ap_record_t *ap_records = (wifi_ap_record_t *)malloc(sizeof(wifi_ap_record_t) * ap_count);
+    if (!ap_records)
+    {
+        ESP_LOGE(TAG_STA, "内存分配失败");
+        return "";
+    }
+
+    // 获取 AP 详细信息
+    ESP_ERROR_CHECK(esp_wifi_scan_get_ap_records(&ap_count, ap_records));
+
+    AutoJson json(json_type_t::ARRAY_JSON);
+    // 打印所有 AP 信息
+    for (int i = 0; i < ap_count; i++)
+    {
+        json[i]["ssid"] = (char *)(ap_records[i].ssid);
+        json[i]["rssi"] = ap_records[i].rssi;
+    }
+
+    // 释放内存
+    free(ap_records);
+    esp_wifi_scan_stop();
+
+    return json.print();
+}
+
 
 esp_err_t WiFi::deinit()
 {

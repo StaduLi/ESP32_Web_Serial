@@ -83,7 +83,11 @@
     "cinttypes": "cpp",
     "typeinfo": "cpp",
     "esp_heap_caps.h": "c",
-    "*.inc": "cpp"
+    "*.inc": "cpp",
+    "cerrno": "cpp",
+    "cassert": "cpp",
+    "cfloat": "cpp",
+    "climits": "cpp"
   },
   "idf.flashType": "UART"
 }

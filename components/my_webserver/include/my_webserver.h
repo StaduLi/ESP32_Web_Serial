@@ -18,12 +18,15 @@ private:
     int max_uri_handlers;
     httpd_handle_t server;
 
+
+    
     /**
      * @brief Removes invisible characters from a string
      *
      * @param str The string from which to remove invisible characters
      */
     void removeInvisibleChars(std::string &str);
+
 
 
 public:

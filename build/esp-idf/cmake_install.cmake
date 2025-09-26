@@ -592,3 +592,8 @@ if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   include("D:/docs/ESP-IDF_PROJECT/ESP32_Web_Serial/build/esp-idf/sync_time/cmake_install.cmake")
 endif()
 
+if(NOT CMAKE_INSTALL_LOCAL_ONLY)
+  # Include the install script for the subdirectory.
+  include("D:/docs/ESP-IDF_PROJECT/ESP32_Web_Serial/build/esp-idf/app/cmake_install.cmake")
+endif()
+
