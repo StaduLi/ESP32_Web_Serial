@@ -17,5 +17,5 @@ direct_dependencies:
 - 78/esp-wifi-connect
 - idf
 manifest_hash: 92fbc4bab2303a193da29221f8e915474eb9c851a4c507eb69bc0084a5433d77
-target: esp32
+target: esp32c3
 version: 2.0.0

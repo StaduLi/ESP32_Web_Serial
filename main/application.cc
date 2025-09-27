@@ -285,7 +285,8 @@ extern "C" void app_main(void)
             else if (status == wifi_status_t::WIFI_DISCONNECTED)
             {
                 ESP_LOGI(TAG, "wifi disconnected");
-                if(system_start){
+                if (system_start)
+                {
                     esp_restart();
                 }
             }
@@ -318,7 +319,12 @@ extern "C" void app_main(void)
     }
 
     udpPort udp;
+
+#if CONFIG_IDF_TARGET_ESP32C3
+    uart uart(UART_NUM_1, GPIO_NUM_4, GPIO_NUM_5);
+#else if CONFIG_IDF_TARGET_ESP32
     uart uart(UART_NUM_1, GPIO_NUM_17, GPIO_NUM_16);
+#endif
 
     udp.start();
     uart.start();
@@ -326,13 +332,13 @@ extern "C" void app_main(void)
     udp.onReceive(
         [&uart](const char *data, size_t len)
         {
-            // ESP_LOGI(TAG, "📥 收到消息: %.*s", len, data);
+             ESP_LOGI(TAG, "UDP📥 收到消息: %.*s", len, data);
             uart.send(data, len);
         });
     uart.onReceive(
         [&udp](const char *data, size_t len)
         {
-            // ESP_LOGI(TAG, "UART 📥 收到消息: %.*s", len, data);
+             ESP_LOGI(TAG, "UART 📥 收到消息: %.*s", len, data);
             udp.send(data, len);
         });
 
@@ -340,8 +346,8 @@ extern "C" void app_main(void)
 
     for (;;)
     {
-        vTaskDelay(3000 / portTICK_PERIOD_MS);
         udp.send("__GET_PORT__");
         ESP_LOGI(TAG, "send __GET_PORT__");
+        vTaskDelay(3000 / portTICK_PERIOD_MS);
     }
 }

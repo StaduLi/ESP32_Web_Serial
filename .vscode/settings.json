@@ -4,12 +4,12 @@
   "idf.pythonInstallPath": "C:\\Users\\Eternity_Lee\\.espressif\\tools\\idf-python\\3.11.2\\python.exe",
   "idf.espAdfPathWin": "D:\\software\\ESP-ADF\\esp-adf",
   "idf.openOcdConfigs": [
-    "board/esp32-wrover-kit-3.3v.cfg"
+    "board/esp32c3-builtin.cfg"
   ],
-  "idf.portWin": "COM17",
+  "idf.portWin": "COM19",
   "idf.toolsPathWin": "C:\\Users\\Eternity_Lee\\.espressif",
   "idf.customExtraVars": {
-    "IDF_TARGET": "esp32"
+    "IDF_TARGET": "esp32c3"
   },
   "files.associations": {
     "variant": "cpp",
